@@ -129,6 +129,8 @@ final class Prefs: ObservableObject {
         didSet { d.set(shortcut.flatMap { try? JSONEncoder().encode($0) }, forKey: "shortcut") }
     }
     @Published var gesture: GestureTrigger { didSet { d.set(gesture.rawValue, forKey: "gesture") } }
+    /// Liquid Glass look for the switcher overlay (macOS 26+). Off by default.
+    @Published var glassTheme: Bool { didSet { d.set(glassTheme, forKey: "glassTheme") } }
 
     /// App management
     @Published var pinned: [String] { didSet { d.set(pinned, forKey: "pinned") } }
@@ -150,6 +152,7 @@ final class Prefs: ObservableObject {
         triggerStyle = TriggerStyle(rawValue: d.string(forKey: "triggerStyle") ?? "") ?? .hold
         shortcut = (d.data(forKey: "shortcut")).flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) }
         gesture = GestureTrigger(rawValue: d.integer(forKey: "gesture")) ?? .off
+        glassTheme = d.object(forKey: "glassTheme") as? Bool ?? false
         pinned = d.stringArray(forKey: "pinned") ?? []
         hidden = Set(d.stringArray(forKey: "hidden") ?? [])
         keyBinds = d.dictionary(forKey: "keyBinds") as? [String: String] ?? [:]

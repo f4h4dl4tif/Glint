@@ -1,0 +1,68 @@
+How to install Glint
+====================
+
+Requires macOS 14 Sonoma or later. Runs on Apple Silicon Macs only (M1 or
+newer); it won't open on Intel Macs. The Liquid Glass theme needs macOS 26
+or later.
+
+Glint isn't notarized by Apple, so on a new Mac macOS blocks it the first
+time. Install it as below, and use the Terminal fixes if it fails.
+
+
+INSTALL: Disk image (Glint-x.x-AppleSilicon.dmg)
+------------------------------------------------
+1. Open the .dmg and drag Glint onto the Applications folder.
+2. Open Glint from Applications. If macOS says it "can't be opened" or
+   "could not verify" it: click Done (don't move it to the Bin), open
+   System Settings > Privacy & Security, scroll to Security and click
+   "Open Anyway" next to Glint. Enter your password.
+3. Glint asks for Accessibility permission. Turn Glint on in
+   System Settings > Privacy & Security > Accessibility, and also under
+   Input Monitoring if it appears there, then quit and reopen Glint.
+
+
+IF IT STILL FAILS: Terminal commands
+------------------------------------
+Open Terminal (Applications > Utilities > Terminal), paste a command, press
+Return and type your Mac password when asked (nothing shows as you type).
+
+1. Glint is installed but won't open, or macOS says it is "damaged":
+
+       sudo xattr -cr /Applications/Glint.app && open /Applications/Glint.app
+
+2. "Open Anyway" doesn't appear, or the .dmg itself is blocked:
+
+       xattr -c ~/Downloads/Glint-*
+
+   then double-click the file again.
+
+3. The switcher never appears even though Glint is switched on under
+   Accessibility (common after installing a new version over an old one):
+
+       tccutil reset All local.glint.switcher
+
+   then quit and reopen Glint and allow Accessibility and Input Monitoring
+   again (System Settings > Privacy & Security).
+
+4. Check the Mac is new enough (must say 14 or higher):
+
+       sw_vers -productVersion
+
+
+AFTER INSTALLING
+----------------
+Glint lives in the menu bar (it has no Dock icon). Hold the right Command key,
+or press the middle mouse button, and your apps fan out around the pointer.
+Start typing to fuzzy-match any running or installed app, then release to
+switch. Glint learns which apps you use most and ranks them first. Open its
+preferences from the menu bar icon to change triggers (mouse, modifier key,
+shortcut, trackpad tap), the layout (Fan, Palette or List), the Liquid Glass
+theme (General tab, macOS 26+) and "Launch at login".
+
+Glint keeps no files of its own; its preferences are saved in macOS
+preferences.
+
+To uninstall: quit Glint from its menu bar icon (and turn off "Launch at login"
+in its preferences first if you turned it on), then run
+
+       rm -rf /Applications/Glint.app && defaults delete local.glint.switcher && tccutil reset All local.glint.switcher

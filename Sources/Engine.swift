@@ -24,6 +24,8 @@ final class Engine: ObservableObject {
     @Published var mode: UIMode = .fan
     @Published var iconSize: CGFloat = 62
     @Published var canvas: CGSize = .zero
+    /// Glass theme is on and the system supports Liquid Glass.
+    @Published var glass = false
 
     private(set) var isOpen = false
     private var source: OpenSource = .press
@@ -66,6 +68,7 @@ final class Engine: ObservableObject {
         cursor = toView(mouse)
         mode = prefs.mode
         iconSize = prefs.size.icon
+        glass = prefs.glassTheme && GlassSupport.available
         canvas = screenFrame.size
         query = ""
         selected = nil
@@ -80,6 +83,9 @@ final class Engine: ObservableObject {
         mouseStart = mouse
         hideToken += 1
         shown = false
+        // The overlay uses white text, so glass is drawn in its dark variant to stay legible
+        // over light content. nil keeps the original (inherited) appearance when glass is off.
+        panel.appearance = glass ? NSAppearance(named: .darkAqua) : nil
         panel.setFrame(screenFrame, display: false)
         panel.alphaValue = 1
         panel.orderFrontRegardless()

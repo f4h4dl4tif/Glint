@@ -78,6 +78,13 @@ struct GeneralTab: View {
                 Picker("Animation speed", selection: $p.speed) {
                     ForEach(AnimSpeed.allCases) { Text($0.title).tag($0) }
                 }
+                if GlassSupport.available {
+                    Toggle("Liquid Glass theme", isOn: $p.glassTheme)
+                    Text("Use Liquid Glass for the switcher's disc, cards and hub.").font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Toggle("Liquid Glass theme", isOn: .constant(false)).disabled(true)
+                    Text("Requires macOS 26.").font(.caption).foregroundStyle(.secondary)
+                }
                 Button("Preview") { Engine.shared.open(.press) }
             }
             Section("Learning") {

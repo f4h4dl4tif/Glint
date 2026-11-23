@@ -21,6 +21,25 @@ struct VisualEffect: NSViewRepresentable {
     func updateNSView(_ v: NSVisualEffectView, context: Context) {}
 }
 
+// MARK: - Liquid Glass (macOS 26+)
+
+enum GlassSupport {
+    static var available: Bool { if #available(macOS 26, *) { return true } else { return false } }
+}
+
+/// A Liquid Glass surface filling the given shape. Only used when the glass theme is on.
+struct GlassSurface<S: Shape>: View {
+    let shape: S
+    var body: some View {
+        if #available(macOS 26, *) {
+            // A faint violet tint keeps Glint's glow palette on the glass.
+            Color.clear.glassEffect(.regular.tint(Glow.violet.opacity(0.14)), in: shape)
+        } else {
+            Color.clear
+        }
+    }
+}
+
 // MARK: - Panel (full-screen, transparent, click-through; mouse is handled by the event tap)
 
 final class OverlayPanel: NSPanel {
@@ -111,15 +130,25 @@ struct FanView: View {
         let c = L.center
         ZStack(alignment: .topLeading) {
             // Glass disc
-            ZStack {
-                VisualEffect()
-                RadialGradient(colors: [Glow.violet.opacity(0.10), .clear], center: .center, startRadius: 0, endRadius: L.discRadius)
-                Circle().strokeBorder(.white.opacity(0.05), lineWidth: 1).padding(L.discRadius * 0.28)
+            Group {
+                if e.glass {
+                    ZStack {
+                        GlassSurface(shape: Circle())
+                        Circle().strokeBorder(.white.opacity(0.08), lineWidth: 1).padding(L.discRadius * 0.28)
+                    }
+                    .overlay(Circle().strokeBorder(Glow.angular.opacity(0.35), lineWidth: 1))
+                } else {
+                    ZStack {
+                        VisualEffect()
+                        RadialGradient(colors: [Glow.violet.opacity(0.10), .clear], center: .center, startRadius: 0, endRadius: L.discRadius)
+                        Circle().strokeBorder(.white.opacity(0.05), lineWidth: 1).padding(L.discRadius * 0.28)
+                    }
+                    .clipShape(Circle())
+                    .overlay(Circle().strokeBorder(Glow.angular.opacity(0.55), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.35), radius: 26, y: 10)
+                }
             }
-            .clipShape(Circle())
-            .overlay(Circle().strokeBorder(Glow.angular.opacity(0.55), lineWidth: 1))
             .frame(width: L.discRadius * 2, height: L.discRadius * 2)
-            .shadow(color: .black.opacity(0.35), radius: 26, y: 10)
             .scaleEffect(e.shown ? 1 : 0.35)
             .opacity(e.shown ? 1 : 0)
             .animation(e.anim(0.34), value: e.shown)
@@ -203,7 +232,7 @@ struct PaletteView: View {
         let L = e.layout
         let label = e.selected.flatMap { e.items.indices.contains($0) ? e.items[$0].name : nil }
         ZStack(alignment: .topLeading) {
-            GlassCard(radius: 24)
+            GlassCard(radius: 24, glass: e.glass)
                 .frame(width: L.card.width, height: L.card.height)
                 .scaleEffect(e.shown ? 1 : 0.9)
                 .opacity(e.shown ? 1 : 0)
@@ -244,7 +273,7 @@ struct ListModeView: View {
         let L = e.layout
         let iconS = max(22, e.iconSize * 0.58)
         ZStack(alignment: .topLeading) {
-            GlassCard(radius: 20)
+            GlassCard(radius: 20, glass: e.glass)
                 .frame(width: L.card.width, height: L.card.height)
                 .scaleEffect(e.shown ? 1 : 0.94)
                 .opacity(e.shown ? 1 : 0)
@@ -303,7 +332,16 @@ struct ListModeView: View {
 
 struct GlassCard: View {
     let radius: CGFloat
+    var glass = false
     var body: some View {
+        if glass {
+            GlassSurface(shape: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Glow.gradient.opacity(0.35), lineWidth: 1))
+        } else {
+            plain
+        }
+    }
+    private var plain: some View {
         ZStack {
             VisualEffect()
             LinearGradient(colors: [.white.opacity(0.08), .clear], startPoint: .top, endPoint: .bottom)

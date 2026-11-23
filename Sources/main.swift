@@ -11,6 +11,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Catalog.shared.startTracking()
+        #if DEBUG
+        if let i = CommandLine.arguments.firstIndex(of: "--glass-snapshot"), CommandLine.arguments.indices.contains(i + 1) {
+            GlassSnapshot.run(dir: CommandLine.arguments[i + 1])
+            return
+        }
+        #endif
         Engine.shared.onOpenManagement = { PrefsWindowController.shared.show(.apps) }
         setupStatusItem()
 
